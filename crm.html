@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LeadFlow CRM | Abhishek Dhore</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f5f2eb;
+  --surface: #ffffff;
+  --card: #faf9f6;
+  --border: #e2ddd4;
+  --text: #1a1612;
+  --muted: #8a8278;
+  --accent: #e8490f;
+  --accent2: #2563eb;
+  --accent3: #16a34a;
+  --accent4: #ca8a04;
+  --new: #dbeafe;
+  --new-text: #1d4ed8;
+  --contacted: #fef9c3;
+  --contacted-text: #854d0e;
+  --converted: #dcfce7;
+  --converted-text: #166534;
+  --font: 'Bricolage Grotesque', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* LOGIN */
+.login-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 20% 50%, rgba(232,73,15,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(37,99,235,0.06) 0%, transparent 50%);
+}
+.login-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px;
+  box-shadow: var(--shadow);
+}
+.login-logo {
+  font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em;
+  margin-bottom: 0.25rem;
+}
+.login-logo span { color: var(--accent); }
+.login-sub { color: var(--muted); font-size: 0.875rem; margin-bottom: 2rem; }
+.login-err { color: #dc2626; font-size: 0.8rem; margin-top: 0.5rem; display: none; }
+
+/* LAYOUT */
+.app { display: none; min-height: 100vh; }
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: 240px;
+  background: var(--text); color: #fff;
+  display: flex; flex-direction: column; padding: 1.5rem 1rem;
+  z-index: 10;
+}
+.sidebar-logo {
+  font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em;
+  padding: 0 0.5rem; margin-bottom: 2rem;
+}
+.sidebar-logo span { color: var(--accent); }
+.nav-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.6rem 0.75rem; border-radius: 8px;
+  cursor: pointer; font-size: 0.875rem; font-weight: 500;
+  color: rgba(255,255,255,0.6); margin-bottom: 2px;
+  transition: all 0.15s;
+}
+.nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: #fff; }
+.nav-item.active { background: var(--accent); color: #fff; }
+.nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+.sidebar-bottom { margin-top: auto; }
+.logout-btn {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.6rem 0.75rem; border-radius: 8px;
+  cursor: pointer; font-size: 0.875rem; color: rgba(255,255,255,0.5);
+  transition: all 0.15s; background: none; border: none; font-family: var(--font);
+  width: 100%;
+}
+.logout-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
+.main { margin-left: 240px; padding: 2rem; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.page-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.page-sub { color: var(--muted); font-size: 0.85rem; margin-top: 0.1rem; }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.stat-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+.stat-num { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.stat-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; }
+
+/* TOOLBAR */
+.toolbar {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.25rem; flex-wrap: wrap;
+}
+.search-box {
+  flex: 1; min-width: 200px;
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.5rem 0.75rem;
+}
+.search-box input {
+  border: none; outline: none; background: transparent;
+  font-family: var(--font); font-size: 0.875rem; color: var(--text); width: 100%;
+}
+.filter-select {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.5rem 0.75rem;
+  font-family: var(--font); font-size: 0.875rem; color: var(--text);
+  outline: none; cursor: pointer;
+}
+
+/* TABLE */
+.table-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; }
+thead { background: var(--card); }
+th {
+  padding: 0.75rem 1rem; text-align: left;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--card); }
+.lead-name { font-weight: 600; }
+.lead-email { color: var(--muted); font-size: 0.8rem; font-family: var(--mono); }
+
+/* BADGE */
+.badge {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.25rem 0.65rem; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.badge-new { background: var(--new); color: var(--new-text); }
+.badge-contacted { background: var(--contacted); color: var(--contacted-text); }
+.badge-converted { background: var(--converted); color: var(--converted-text); }
+
+/* STATUS SELECT */
+.status-select {
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 0.3rem 0.5rem; font-family: var(--font); font-size: 0.8rem;
+  background: var(--surface); color: var(--text); outline: none; cursor: pointer;
+}
+
+/* ACTION BTNS */
+.action-btns { display: flex; gap: 0.4rem; }
+.btn-icon {
+  width: 30px; height: 30px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; transition: all 0.15s;
+}
+.btn-icon:hover { background: var(--bg); }
+.btn-icon.danger:hover { background: #fee2e2; border-color: #fca5a5; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.55rem 1.1rem; border-radius: 8px;
+  font-family: var(--font); font-weight: 600; font-size: 0.875rem;
+  cursor: pointer; border: none; transition: all 0.15s; text-decoration: none;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #c73d0c; }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  display: none; align-items: center; justify-content: center; z-index: 100;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 20px;
+  width: 100%; max-width: 500px; padding: 2rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: slideUp 0.2s ease;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display: block; font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.6rem 0.75rem; color: var(--text);
+  font-family: var(--font); font-size: 0.875rem; outline: none;
+  transition: border-color 0.15s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; }
+
+/* NOTES PANEL */
+.notes-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.75rem; margin-top: 0.5rem;
+}
+.note-item {
+  font-size: 0.8rem; color: var(--muted); padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.note-item:last-child { border-bottom: none; }
+.note-time { font-family: var(--mono); font-size: 0.7rem; }
+
+/* EMPTY */
+.empty-state {
+  text-align: center; padding: 3rem 1rem; color: var(--muted);
+}
+.empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.empty-title { font-weight: 700; font-size: 1rem; color: var(--text); margin-bottom: 0.25rem; }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem;
+  background: var(--text); color: #fff;
+  padding: 0.75rem 1.25rem; border-radius: 10px;
+  font-size: 0.875rem; font-weight: 500;
+  z-index: 999; display: none;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { width: 60px; padding: 1rem 0.5rem; }
+  .sidebar-logo, .nav-item span, .logout-btn span { display: none; }
+  .nav-item { justify-content: center; }
+  .main { margin-left: 60px; padding: 1rem; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">Lead<span>Flow</span></div>
+    <div class="login-sub">Client Lead Management System</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="admin"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="login-err" id="loginErr">❌ Invalid credentials. Try admin / admin123</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:0.5rem;" onclick="doLogin()">Sign In →</button>
+    <p style="font-size:0.75rem;color:var(--muted);margin-top:1rem;text-align:center;">Demo: username <b>admin</b> · password <b>admin123</b></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">Lead<span>Flow</span></div>
+    <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="showPage('leads')" id="nav-leads">
+      <span class="nav-icon">👥</span><span>All Leads</span>
+    </div>
+    <div class="nav-item" onclick="showPage('add')" id="nav-add">
+      <span class="nav-icon">➕</span><span>Add Lead</span>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="logout-btn" onclick="doLogout()">
+        <span class="nav-icon">🚪</span><span>Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Overview of your leads pipeline</div>
+        </div>
+        <button class="btn btn-primary" onclick="showPage('add')">+ Add Lead</button>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);">
+        <div style="font-weight:700;margin-bottom:1rem;">Recent Leads</div>
+        <div id="recentLeads"></div>
+      </div>
+    </div>
+
+    <!-- LEADS PAGE -->
+    <div class="page" id="page-leads">
+      <div class="topbar">
+        <div>
+          <div class="page-title">All Leads</div>
+          <div class="page-sub" id="leadsCount"></div>
+        </div>
+        <button class="btn btn-primary" onclick="showPage('add')">+ Add Lead</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          🔍 <input type="text" placeholder="Search by name, email, source..." id="searchInput" oninput="renderLeads()"/>
+        </div>
+        <select class="filter-select" id="filterStatus" onchange="renderLeads()">
+          <option value="">All Status</option>
+          <option value="new">New</option>
+          <option value="contacted">Contacted</option>
+          <option value="converted">Converted</option>
+        </select>
+        <select class="filter-select" id="filterSource" onchange="renderLeads()">
+          <option value="">All Sources</option>
+          <option value="Contact Form">Contact Form</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Referral">Referral</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Walk-in">Walk-in</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTable"></tbody>
+        </table>
+        <div id="emptyLeads" style="display:none;">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <div class="empty-title">No leads found</div>
+            <div>Try a different search or add a new lead</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD LEAD PAGE -->
+    <div class="page" id="page-add">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Add New Lead</div>
+          <div class="page-sub">Manually enter a lead from any source</div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;max-width:600px;box-shadow:var(--shadow);">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="addName" placeholder="John Doe"/>
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="addEmail" placeholder="john@example.com"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="addPhone" placeholder="+91 98765 43210"/>
+          </div>
+          <div class="form-group">
+            <label>Source</label>
+            <select id="addSource">
+              <option>Contact Form</option>
+              <option>LinkedIn</option>
+              <option>Referral</option>
+              <option>Instagram</option>
+              <option>Walk-in</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Initial Notes</label>
+          <textarea id="addNote" placeholder="What did they enquire about?"></textarea>
+        </div>
+        <div style="display:flex;gap:0.75rem;">
+          <button class="btn btn-primary" onclick="submitAddLead()">Add Lead →</button>
+          <button class="btn btn-ghost" onclick="showPage('leads')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- NOTES MODAL -->
+<div class="modal-overlay" id="notesModal">
+  <div class="modal">
+    <div class="modal-title">📝 Notes & Follow-ups</div>
+    <div id="notesList" style="max-height:200px;overflow-y:auto;margin-bottom:1rem;"></div>
+    <div class="form-group">
+      <label>Add Follow-up Note</label>
+      <textarea id="newNote" placeholder="Write your follow-up note here..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeNotesModal()">Close</button>
+      <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+let leads = JSON.parse(localStorage.getItem('crm_leads') || '[]');
+let currentLeadId = null;
+
+if (leads.length === 0) {
+  leads = [
+    { id: 1, name: 'Priya Sharma', email: 'priya@gmail.com', phone: '+91 98765 43210', source: 'Contact Form', status: 'new', notes: ['Enquired about web development services'], date: '2026-05-20' },
+    { id: 2, name: 'Rahul Mehta', email: 'rahul@business.com', phone: '+91 87654 32109', source: 'LinkedIn', status: 'contacted', notes: ['Needs e-commerce website', 'Follow up on Thursday'], date: '2026-05-19' },
+    { id: 3, name: 'Sneha Patel', email: 'sneha@startup.in', phone: '+91 76543 21098', source: 'Referral', status: 'converted', notes: ['Signed contract for ₹45,000', 'Project starts June 1'], date: '2026-05-18' },
+    { id: 4, name: 'Vikram Nair', email: 'vikram@corp.com', phone: '+91 65432 10987', source: 'Instagram', status: 'new', notes: ['Saw portfolio on Instagram'], date: '2026-05-21' },
+    { id: 5, name: 'Anita Joshi', email: 'anita@agency.com', phone: '+91 54321 09876', source: 'Referral', status: 'contacted', notes: ['Referred by Sneha', 'Needs portfolio website'], date: '2026-05-22' },
+  ];
+  saveLeads();
+}
+
+function saveLeads() { localStorage.setItem('crm_leads', JSON.stringify(leads)); }
+
+// ── AUTH ──────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  if (u === 'admin' && p === 'admin123') {
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    renderDashboard(); renderLeads();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+// ── NAVIGATION ────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'leads') renderLeads();
+}
+
+// ── DASHBOARD ────────────────────────────────────────
+function renderDashboard() {
+  const total = leads.length;
+  const nw = leads.filter(l => l.status === 'new').length;
+  const ct = leads.filter(l => l.status === 'contacted').length;
+  const cv = leads.filter(l => l.status === 'converted').length;
+  const rate = total ? Math.round((cv / total) * 100) : 0;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Leads</div><div class="stat-num">${total}</div><div class="stat-note">All time</div></div>
+    <div class="stat-card"><div class="stat-label">New</div><div class="stat-num" style="color:var(--accent2)">${nw}</div><div class="stat-note">Awaiting contact</div></div>
+    <div class="stat-card"><div class="stat-label">Contacted</div><div class="stat-num" style="color:var(--accent4)">${ct}</div><div class="stat-note">In progress</div></div>
+    <div class="stat-card"><div class="stat-label">Converted</div><div class="stat-num" style="color:var(--accent3)">${cv}</div><div class="stat-note">${rate}% conversion rate</div></div>
+  `;
+
+  const recent = [...leads].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0,5);
+  if (recent.length === 0) {
+    document.getElementById('recentLeads').innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No leads yet</div></div>';
+    return;
+  }
+  document.getElementById('recentLeads').innerHTML = `
+    <table style="width:100%;border-collapse:collapse;">
+      <thead><tr>
+        <th style="text-align:left;font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0.5rem 0;border-bottom:1px solid var(--border);">Name</th>
+        <th style="text-align:left;font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0.5rem 0;border-bottom:1px solid var(--border);">Source</th>
+        <th style="text-align:left;font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0.5rem 0;border-bottom:1px solid var(--border);">Status</th>
+        <th style="text-align:left;font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0.5rem 0;border-bottom:1px solid var(--border);">Date</th>
+      </tr></thead>
+      <tbody>${recent.map(l => `
+        <tr>
+          <td style="padding:0.7rem 0;border-bottom:1px solid var(--border);font-weight:600;font-size:0.875rem;">${l.name}</td>
+          <td style="padding:0.7rem 0;border-bottom:1px solid var(--border);color:var(--muted);font-size:0.8rem;">${l.source}</td>
+          <td style="padding:0.7rem 0;border-bottom:1px solid var(--border);">${badgeHtml(l.status)}</td>
+          <td style="padding:0.7rem 0;border-bottom:1px solid var(--border);color:var(--muted);font-size:0.8rem;font-family:var(--mono);">${l.date}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+// ── LEADS TABLE ───────────────────────────────────────
+function badgeHtml(status) {
+  const map = { new: 'badge-new', contacted: 'badge-contacted', converted: 'badge-converted' };
+  const icons = { new: '🔵', contacted: '🟡', converted: '🟢' };
+  return `<span class="badge ${map[status]}">${icons[status]} ${status}</span>`;
+}
+
+function renderLeads() {
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const filterStatus = document.getElementById('filterStatus')?.value || '';
+  const filterSource = document.getElementById('filterSource')?.value || '';
+
+  let filtered = leads.filter(l => {
+    const matchSearch = !search || l.name.toLowerCase().includes(search) || l.email.toLowerCase().includes(search) || l.source.toLowerCase().includes(search);
+    const matchStatus = !filterStatus || l.status === filterStatus;
+    const matchSource = !filterSource || l.source === filterSource;
+    return matchSearch && matchStatus && matchSource;
+  });
+
+  document.getElementById('leadsCount').textContent = `${filtered.length} lead${filtered.length !== 1 ? 's' : ''} found`;
+
+  const tbody = document.getElementById('leadsTable');
+  const empty = document.getElementById('emptyLeads');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(l => `
+    <tr>
+      <td>
+        <div class="lead-name">${l.name}</div>
+        <div class="lead-email">${l.email}</div>
+        ${l.phone ? `<div style="font-size:0.75rem;color:var(--muted);">${l.phone}</div>` : ''}
+      </td>
+      <td><span style="font-size:0.8rem;color:var(--muted);">${l.source}</span></td>
+      <td>
+        <select class="status-select" onchange="updateStatus(${l.id}, this.value)">
+          <option value="new" ${l.status==='new'?'selected':''}>🔵 New</option>
+          <option value="contacted" ${l.status==='contacted'?'selected':''}>🟡 Contacted</option>
+          <option value="converted" ${l.status==='converted'?'selected':''}>🟢 Converted</option>
+        </select>
+      </td>
+      <td style="font-family:var(--mono);font-size:0.8rem;color:var(--muted);">${l.date}</td>
+      <td>
+        <button class="btn-icon" onclick="openNotes(${l.id})" title="View/Add Notes">
+          📝 <span style="font-size:0.7rem;font-family:var(--mono);">${l.notes.length}</span>
+        </button>
+      </td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-icon danger" onclick="deleteLead(${l.id})" title="Delete">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function updateStatus(id, status) {
+  const lead = leads.find(l => l.id === id);
+  if (lead) { lead.status = status; saveLeads(); renderDashboard(); showToast(`Status updated to "${status}"`); }
+}
+
+function deleteLead(id) {
+  if (!confirm('Delete this lead?')) return;
+  leads = leads.filter(l => l.id !== id);
+  saveLeads(); renderLeads(); renderDashboard();
+  showToast('Lead deleted');
+}
+
+// ── ADD LEAD ──────────────────────────────────────────
+function submitAddLead() {
+  const name = document.getElementById('addName').value.trim();
+  const email = document.getElementById('addEmail').value.trim();
+  if (!name || !email) { alert('Name and email are required!'); return; }
+  const lead = {
+    id: Date.now(),
+    name, email,
+    phone: document.getElementById('addPhone').value.trim(),
+    source: document.getElementById('addSource').value,
+    status: 'new',
+    notes: document.getElementById('addNote').value.trim() ? [document.getElementById('addNote').value.trim()] : [],
+    date: new Date().toISOString().split('T')[0]
+  };
+  leads.unshift(lead);
+  saveLeads();
+  document.getElementById('addName').value = '';
+  document.getElementById('addEmail').value = '';
+  document.getElementById('addPhone').value = '';
+  document.getElementById('addNote').value = '';
+  showToast('✅ Lead added successfully!');
+  showPage('leads');
+}
+
+// ── NOTES ─────────────────────────────────────────────
+function openNotes(id) {
+  currentLeadId = id;
+  const lead = leads.find(l => l.id === id);
+  document.getElementById('newNote').value = '';
+  renderNotesList(lead);
+  document.getElementById('notesModal').classList.add('open');
+}
+function renderNotesList(lead) {
+  const el = document.getElementById('notesList');
+  if (!lead.notes.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;padding:0.5rem 0;">No notes yet. Add your first follow-up!</div>';
+    return;
+  }
+  el.innerHTML = '<div class="notes-panel">' + lead.notes.map((n,i) => `
+    <div class="note-item">
+      <span class="note-time">#${i+1}</span> ${n}
+    </div>`).join('') + '</div>';
+}
+function saveNote() {
+  const note = document.getElementById('newNote').value.trim();
+  if (!note) return;
+  const lead = leads.find(l => l.id === currentLeadId);
+  lead.notes.push(note);
+  saveLeads(); renderNotesList(lead);
+  document.getElementById('newNote').value = '';
+  renderLeads();
+  showToast('Note saved!');
+}
+function closeNotesModal() { document.getElementById('notesModal').classList.remove('open'); }
+
+// ── TOAST ─────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2500);
+}
+
+// Close modal on overlay click
+document.getElementById('notesModal').addEventListener('click', function(e) {
+  if (e.target === this) closeNotesModal();
+});
+</script>
+</body>
+</html>
